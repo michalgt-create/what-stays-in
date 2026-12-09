@@ -1,0 +1,13 @@
+~$*
+*.tmp
+.DS_Store
+Thumbs.db
+desktop.ini
+node_modules/
+.env
+
+# local only: Claude settings, course materials (copyrighted, large), private notes
+.claude/
+Instructions and Inspiration/
+/*.docx
+/*.pdf
