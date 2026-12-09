@@ -1,0 +1,395 @@
+<title>האוויר של תל אביב · כיווני קונספט</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;700;900&family=IBM+Plex+Sans+Hebrew:wght@300;400;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one narrow reading column on "filter paper"; each concept opens with a live sketch drawn in soot. */
+:root{
+  --paper:#ECEEEC;      /* filter-paper white, slightly cool */
+  --paper-2:#E1E4E2;
+  --ink:#1A1B1D;        /* soot */
+  --ink-2:#55595D;
+  --rule:#C9CDCB;
+  --dust:#9A7631;       /* sharav dust, used only for data highlights */
+  --grain:26,27,29;     /* rgb of soot grains on canvas */
+  --display:"Frank Ruhl Libre","David Libre",Georgia,serif;
+  --body:"IBM Plex Sans Hebrew","Arial Hebrew",Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#151617;--paper-2:#1E2021;--ink:#E4E6E4;--ink-2:#9DA2A3;--rule:#34383A;--dust:#C9A25A;--grain:228,230,228;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#151617;--paper-2:#1E2021;--ink:#E4E6E4;--ink-2:#9DA2A3;--rule:#34383A;--dust:#C9A25A;--grain:228,230,228;color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;font-weight:300}
+.wrap{direction:rtl;max-width:880px;margin:0 auto;padding-block:56px 96px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);font-weight:900;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(44px,8vw,84px);letter-spacing:-.01em}
+h2{font-size:clamp(30px,5vw,46px);margin-top:12px}
+h3{font-size:22px;font-weight:700;margin-bottom:6px}
+p{margin:0 0 14px;max-width:66ch}
+strong{font-weight:600}
+a{color:inherit;text-decoration-color:var(--rule);text-underline-offset:3px}
+a:hover{text-decoration-color:var(--ink)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);direction:ltr;text-align:right}
+.lede{font-size:21px;line-height:1.55;max-width:60ch;margin-top:22px}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.dust{color:var(--dust)}
+section{margin-top:88px}
+hr{border:0;border-top:1px solid var(--rule);margin:0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:28px 32px;margin-top:28px}
+.fact .big{font-family:var(--display);font-weight:900;font-size:46px;line-height:1}
+.fact p{font-size:15px;color:var(--ink-2);margin-top:8px}
+.fact .src{font-family:var(--mono);font-size:11px;color:var(--ink-2)}
+ul.clean{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+ul.clean li{padding-right:18px;position:relative;max-width:66ch}
+ul.clean li::before{content:"";position:absolute;right:0;top:.72em;width:7px;height:7px;border-radius:50%;background:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+@media (max-width:700px){.two{grid-template-columns:1fr}}
+.two>*{min-width:0}
+
+/* concept blocks */
+.concept{margin-top:96px;padding-top:28px;border-top:2px solid var(--ink)}
+.concept.rec{border-top-width:6px}
+.concept .head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+.tag{font-family:var(--mono);font-size:11px;letter-spacing:.1em;border:1px solid var(--ink);padding:3px 8px;direction:ltr}
+.concept .sub{font-family:var(--display);font-size:22px;color:var(--ink-2);margin:6px 0 22px}
+.stage{position:relative;background:var(--paper-2);border:1px solid var(--rule);margin:8px 0 10px}
+.stage canvas{display:block;width:100%;height:auto}
+.stage .cap{position:absolute;bottom:10px;right:14px;left:14px;display:flex;justify-content:space-between;gap:12px;font-family:var(--mono);font-size:12px;color:var(--ink-2);pointer-events:none;flex-wrap:wrap}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 4px}
+button{font-family:var(--body);font-size:15px;font-weight:600;background:var(--ink);color:var(--paper);border:0;padding:10px 18px;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+button:focus-visible{outline:2px solid var(--dust);outline-offset:2px}
+.note{font-size:13px;color:var(--ink-2);max-width:70ch}
+dl.spec{display:grid;grid-template-columns:150px 1fr;gap:12px 24px;margin:26px 0 0}
+dl.spec dt{font-weight:600;font-size:15px}
+dl.spec dd{margin:0;font-size:16px;min-width:0}
+@media (max-width:620px){dl.spec{grid-template-columns:1fr;gap:2px}dl.spec dd{margin-bottom:12px}}
+
+/* matrix */
+.tablewrap{overflow-x:auto;margin-top:24px}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:15px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--rule);text-align:right;vertical-align:top}
+th{font-weight:600}
+td.s{font-family:var(--mono);text-align:center;width:64px}
+.dots{letter-spacing:2px}
+tr.total td{border-top:2px solid var(--ink);font-weight:600}
+
+ol.plan{padding:0;margin:20px 0 0;list-style:none;display:grid;gap:18px;counter-reset:d}
+ol.plan li{display:grid;grid-template-columns:110px 1fr;gap:16px;border-top:1px solid var(--rule);padding-top:14px}
+ol.plan .d{font-family:var(--mono);font-size:13px;color:var(--ink-2)}
+@media (max-width:560px){ol.plan li{grid-template-columns:1fr;gap:2px}}
+.refs{display:grid;gap:16px;margin-top:22px}
+.ref{font-size:15px}
+.ref b{font-weight:600}
+.ref span{color:var(--ink-2)}
+.honest td:first-child{font-weight:600;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">AI &amp; Design · Assignment 3 · Data in the Room · 09.12.2026</div>
+  <h1 style="margin-top:18px">האוויר של תל אביב</h1>
+  <p class="lede">ארבעה כיווני קונספט, הערכה השוואתית והמלצה. כל כיוון נבנה כדי לענות על אותה בעיה: זיהום האוויר בתל אביב <strong>בלתי נראה</strong>, ולכן אפשר להתעלם ממנו.</p>
+</header>
+
+<section>
+  <div class="eyebrow">01 · Understanding</div>
+  <h2>מה הנתונים אומרים, ולמה זה קשה לראות</h2>
+  <p style="margin-top:16px">הבוקר, 9 בדצמבר, משרד להגנת הסביבה מגדיר את האוויר בגוש דן במילה אחת: <strong>"טובה"</strong>. המודל האירופי מראה PM2.5 של <span class="num">4.8</span> מיקרוגרם למ"ק. ובכל זאת:</p>
+  <div class="facts">
+    <div class="fact"><div class="big num">5,510</div><p>מקרי מוות מוקדם בישראל ב־2023 יוחסו לזיהום אוויר (טווח 4,095–6,459).</p><div class="src">משרד הבריאות + המשרד להגנ"ס, דוח דצמבר 2024</div></div>
+    <div class="fact"><div class="big num">×3.4</div><p>החשיפה הממוצעת המשוקללת לאוכלוסייה ל־PM2.5 בישראל, <span class="num">16.8</span> µg/m³, ביחס להנחיית ה־WHO.</p><div class="src">אותו דוח · WHO 2021: 5 µg/m³</div></div>
+    <div class="fact"><div class="big num">~10,800</div><p>ליטרים של אוויר נכנסים לגוף של מבוגר ביממה. 15 נשימות לדקה × חצי ליטר. זו הערכה.</p><div class="src">StatPearls · חישוב שלנו</div></div>
+    <div class="fact"><div class="big num dust">01.12</div><p>אזהרה רשמית על "זיהום אוויר גבוה מאוד" מחלקיקים בגוש דן. בנתוני השבוע רואים את זנב האירוע: PM2.5 של <span class="num">28.8</span> בחצות של 2 בדצמבר.</p><div class="src">data.gov.il · Open-Meteo/CAMS</div></div>
+  </div>
+  <p style="margin-top:30px"><strong>התובנה המרכזית:</strong> הבעיה היא לא שהמספרים גבוהים. הבעיה היא שהם <em>מצטברים בשקט</em>. יום "טוב" אחד לא מרגיש כמו כלום, אבל שנים של ימים כאלה הם מה שהורג. בלשון של Rob Nixon זו <em>"אלימות איטית"</em>: נזק בלי מחזה, ולכן בלי תשומת לב. לכן העבודה צריכה לתרגם <strong>הצטברות</strong>, לא רגע.</p>
+
+  <div class="two" style="margin-top:36px">
+    <div>
+      <h3>מה המטלה דורשת</h3>
+      <ul class="clean">
+        <li>דאטה חי מ־API, שנכנס לחדר ומשפיע עליו.</li>
+        <li>נוכחות וגוף של הקהל כחלק מהמנגנון.</li>
+        <li>מיפוי מכוון: "ה־AI יודע לצייר גרף. הוא לא יודע מה חשוב לכם להראות".</li>
+        <li>מהביקורות: חוויה רציפה ולא מסכים מפוצלים, רגע של "תפסתי את הטריק", ונרטיב סופי ואנושי.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>מה עוד לא נעשה בכיתה</h3>
+      <ul class="clean">
+        <li>אף פרויקט לא השתמש ב־API של איכות אוויר.</li>
+        <li>אף אחד לא השתמש בנשימה ככמות שנמדדת. ב"עד שנשתוק" המיקרופון מודד שקט בחדר, לא נשימה.</li>
+        <li>אף אחד לא בנה שכבה חומרית שמתלכלכת.</li>
+        <li>להימנע: מפת ת"א עם אזורים ועשן אדום (A City's Breath), שמיים של עננים מתוך מזג אוויר (Collective Shade), נקודות אור על רקע כהה (Broken Trust ו־OPEN AIR), ופעימות לב.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONCEPT A ============ -->
+<section class="concept rec" id="a">
+  <div class="head"><div class="eyebrow">Concept A · Recommended</div><span class="tag">LIVE · BREATH · PAPER</span></div>
+  <h2>מה שנשאר בפנים</h2>
+  <div class="sub">כל נשיפה היא שעה אחת של אוויר תל אביבי</div>
+
+  <div class="stage"><canvas id="cA" width="880" height="420" aria-label="סקיצה: המילה טובה מתלכלכת בגרגרי פיח עם כל נשיפה"></canvas>
+    <div class="cap"><span id="capA">לחצו "נשיפה" או מקש רווח</span><span id="capA2" class="num"></span></div></div>
+  <div class="controls">
+    <button id="breathA">נשיפה</button>
+    <button class="ghost" id="autoA">72 נשיפות ברצף</button>
+    <button class="ghost" id="yearA">דחיסה: שנה אחת</button>
+    <button class="ghost" id="resetA">ניקוי הדף</button>
+  </div>
+  <p class="note">סקיצה עובדת שמבוססת על נתונים אמיתיים: 192 שעות של PM2.5 בתל אביב, 2–9 בדצמבר 2026, מתוך מודל CAMS (Open-Meteo). השעות שאחרי 12:00 היום הן תחזית. גרגר אחד שווה מנה קבועה של חלקיקים, כך שכמות הגרגרים יחסית לריכוז באותה שעה. בהתקנה המיקרופון יחליף את הכפתור.</p>
+
+  <dl class="spec">
+    <dt>קונספט</dt><dd>יריעת נייר לבנה גדולה תלויה בחדר חשוך. מוקרנת עליה מילה אחת: מה שהמשרד להגנת הסביבה אומר <em>עכשיו</em> על האוויר בגוש דן (היום: "טובה"). בגובה החזה יש בנייר חור עגול קטן, ומאחוריו מיקרופון. כל מי שנושף לתוך החור מפיל על המילה פיח בכמות שמתאימה לאוויר שהעיר נשמה באותה שעה.</dd>
+    <dt>המשמעות האנושית</dt><dd>יחידת המידה היא הנשימה של המבקר, לא "מיקרוגרם למ"ק". נשימה אחת לא משאירה כמעט כלום, וזו בדיוק הנקודה: אף נשימה לא נראית מסוכנת. רק ההצטברות, נשימה אחרי נשימה ומבקר אחרי מבקר, מכתימה את המילה "טובה" עד שלא אפשר לקרוא אותה. הפער בין המילה הרשמית לבין הלכלוך שמצטבר עליה הוא העבודה עצמה.</dd>
+    <dt>מסע הקהל</dt><dd>
+      <strong>כניסה:</strong> חושך. דף לבן שמואר באור רך, ומילה אחת. מתחת לחור כתוב בקטן: "נשפו כאן".<br>
+      <strong>נשיפה ראשונה:</strong> הדף "נושם" איתך. האותיות מתרחבות לרגע, וגרגרים נושרים עליהן. בשוליים מופיעה שורה: <span class="num">"יום שלישי, 08:00 · 0.0041 מיקרוגרם"</span>. זה הרגע שבו הצופה תופס את הטריק: הנשימה שלי היא שעה בעיר.<br>
+      <strong>הנשיפות הבאות:</strong> כל נשיפה מתקדמת שעה אחת דרך 72 השעות האחרונות. בשעות העומס יורד יותר פיח, ובשעות הלילה השקטות פחות. בלי גרף, הגוף מרגיש את הקצב של העיר.<br>
+      <strong>"עכשיו":</strong> הנשיפה ה־72 מגיעה לשעה הנוכחית, והנתון הוא נתון חי. מופיעה שורה אחת: "כך נשמה תל אביב בשלושת הימים האחרונים. עכשיו דמיינו שנה."<br>
+      <strong>הגילוי המושהה:</strong> דחיסת זמן. שנה של נשימות נופלת על הדף, והמילה נעלמת. רק אז, באותיות קטנות: 5,510.<br>
+      <strong>יציאה:</strong> הדף לא מתנקה. המבקר הבא מגיע לדף שכבר מוכתם בנשימות של מי שהיה כאן לפניו. אוויר משותף הוא חשיפה משותפת.</dd>
+    <dt>מיפוי הדאטה</dt><dd>
+      <span class="num">PM2.5[h]</span> × 0.5 ליטר = המנה בנשיפה, ומספר הגרגרים יחסי אליה. זה העיקרון "One mark per unit" מ־The Paradox of Large Numbers.<br>
+      NO₂ קובע את <em>הגוון</em> של הגרגר: אפור־תנועה. אבק (dust) קובע גרגר חולי־אוקר. כך גם יום שרב מקבל צבע.<br>
+      המילה הרשמית מגיעה מ־data.gov.il, ומתחלפת בזמן אמת אם התחזית משתנה ל"בינונית" או "גרועה".<br>
+      משך הנשיפה (ממוצע ההגברה במיקרופון) קובע כמה רחוק מתפזר הפיח, לא את כמותו. הכמות נקבעת רק לפי הדאטה.</dd>
+    <dt>שפה חזותית</dt><dd>שני צבעים בלבד, נייר ופיח. טיפוגרפיה: אות סריפית כבדה (Frank Ruhl Libre) שמזכירה כותרת עיתון רשמית, כלומר <em>הקול הרשמי</em>. הפיח הוא מה שמשבש אותו. אין מפה, אין גרף, אין לוח מחוונים. גוון האוקר מופיע רק כשיש אבק אמיתי בנתונים.</dd>
+    <dt>סאונד</dt><dd>אין מוזיקה. הנשיפה של המבקר חוזרת אליו מוקלטת, מושהית ומסוננת, וכשהמנה גבוהה יש בה גרגור של חול דק. בין הנשיפות שקט. גם השקט הוא חלק מהעבודה.</dd>
+    <dt>החלק הפיזי</dt><dd>
+      <strong>יריעת נייר</strong> (נייר מעקב או נייר צילום ברוחב 1.5 מ', בערך 40 ₪): משטח ההקרנה, והמטאפורה של רקמת הריאה.<br>
+      <strong>חור עגול</strong> בנייר: נקודת המגע היחידה של הגוף. אין מסך מגע.<br>
+      <strong>צנצנת זכוכית קטנה עם כ־4–5 גרם אבקת פחם</strong> על מדף: "בערך כמות החלקיקים העדינים שאדם בישראל שואף ב־80 שנה, בחשיפה הממוצעת". הערכה מסומנת: <span class="num">16.8 µg/m³ × 8.6–10.8 m³ ליום × 80 שנה ≈ 4.2–5.3 גרם</span>. מדובר בכמות שנשאפת, לא בכמות שנשארת בריאות, והפחם רק מייצג אותה.</dd>
+    <dt>טכנולוגיה</dt><dd>דף HTML אחד עם Canvas 2D ו־Web Audio (המיקרופון), על GitHub Pages. ה־API־ים: Open-Meteo Air Quality (בלי מפתח, CORS פתוח) ו־data.gov.il (התחזית הרשמית). אופציונלי: WAQI עם טוקן חינמי, למדידה אמיתית מתחנת לוינסקי. גיבוי: קובץ JSON שמור, עם תווית "נתונים שמורים מתאריך X", שלעולם לא מוצג כנתון חי. הפיח של היום נשמר ב־localStorage על מחשב התערוכה ומתאפס כל בוקר.</dd>
+    <dt>מה אני בונה (AI)</dt><dd>את כל הקוד: שכבת הדאטה והגיבוי, מנוע הפיח, זיהוי הנשיפה, הסאונד, רצף הגילוי, מסך כיול, README, הוראות הקמה, טקסט קיר וסקריפט לסרטון תיעוד.</dd>
+    <dt>מה את עושה</dt><dd>מחליטה על הקונספט. קונה נייר, צנצנת ופחם. בודקת מיקרופון ומקרן בחלל. מכיילת את סף הנשיפה (5 דקות עם מסך הכיול). מצלמת תיעוד ומציגה.</dd>
+    <dt>מאמץ ועלות</dt><dd>עלות: בערך 80–120 ₪ (נייר, צנצנת, אבקת פחם, מיקרופון USB אם אין). קושי טכני: בינוני. זמן אנושי: בערך 6–8 שעות לאורך ארבעה ימים.</dd>
+    <dt>גרסת מינימום</dt><dd>מקרן, נייר, מחשב נייד עם מיקרופון, ודף אחד: מילה, פיח, 72 שעות ורצף הגילוי. הצנצנת והסאונד הם תוספות.</dd>
+    <dt>הרחבות אפשריות</dt><dd>
+      שתי תחנות במקביל, לוינסקי מול אוניברסיטה (ראו כיוון D).<br>
+      סטריפ מודפס בסוף היום, "דף הנשימות של התערוכה", כתיעוד.<br>
+      תצוגה של פער המודל מול המדידה כ"ערפל אי־ודאות".</dd>
+    <dt>סיכונים</dt><dd>
+      <strong>מיקרופון רגיש לרעש קהל.</strong> פתרון: זיהוי בטווח קרוב (נשיפה לתוך החור), סף מכויל, ומקש רווח כגיבוי.<br>
+      <strong>שאלת הגהות</strong>, לנשוף ליד מיקרופון. פתרון: החור במרחק של כ־10 ס"מ מהמיקרופון, בלי מגע.<br>
+      <strong>המודל עלול להעריך בחסר</strong> את הזיהום ברמת הרחוב. פתרון: לכתוב את זה בגלוי ולהוסיף מדידה מ־WAQI.<br>
+      <strong>"הדחיסה לשנה"</strong> היא מטאפורה. היא מסומנת ככזו ולא מוצגת כקנה מידה מדויק.</dd>
+    <dt>מקוריות</dt><dd>ההבדל מהעבודות הקיימות:<br>
+      Vicious Circular Breathing של Lozano-Hemmer: שם הנשימה היא אוויר משותף. כאן הנשימה היא <em>יחידת זמן ומנה</em> של עיר אמיתית.<br>
+      Particle Falls: שם הריכוז מוצג בזמן אמת. כאן הוא <em>מצטבר</em>.<br>
+      Broken Trust: שם יש אור שנכבה. כאן יש מילה שמתלכלכת, והשינוי עובר מאור אל חומר.</dd>
+  </dl>
+</section>
+
+<!-- ============ CONCEPT B ============ -->
+<section class="concept" id="b">
+  <div class="head"><div class="eyebrow">Concept B</div><span class="tag">LIVE · STILLNESS · CAMERA</span></div>
+  <h2>חשיפה</h2>
+  <div class="sub">דיוקן בחשיפה ארוכה של מה שהאוויר משאיר עליך</div>
+  <div class="stage"><canvas id="cB" width="880" height="380" aria-label="סקיצה: צללית אדם שמצטבר עליה פיח לאורך זמן"></canvas>
+    <div class="cap"><span>צללית שעומדת בלי לזוז · קצב ההצטברות לפי PM2.5 עכשיו</span><span class="num" id="capB"></span></div></div>
+  <dl class="spec">
+    <dt>קונספט</dt><dd>מצלמה מצלמת את המבקר ומציגה אותו כצללית לבנה. ככל שהוא עומד בלי לזוז, יותר פיח מצטבר על הצללית, בקצב של הריכוז החי. כשהוא זז, הדיוקן נשבר. כשהוא עוזב, נשארת על הקיר "רוח רפאים" של פיח, וכל רוחות הרפאים של היום מצטברות.</dd>
+    <dt>מיפוי</dt><dd>PM2.5 החי קובע את קצב ההצטברות. משך העמידה קובע את המנה. בימי שרב הדיוקן מתמלא תוך שניות, וביום נקי הוא מתמלא לאט. זו גם השוואה הוגנת בין ימים.</dd>
+    <dt>חוזקה וחולשה</dt><dd><strong>חוזקה:</strong> הגוף הוא הדאטה, וזמן השהייה הוא מנה. <strong>חולשה:</strong> שוב צללית ממצלמה ו־MediaPipe, שכבר מופיעים ב־4 מתוך 12 פרויקטים בכיתה. הוא גם תלוי בתאורה, ואין בו את הטיפוגרפיה שאהבת.</dd>
+    <dt>מאמץ</dt><dd>בינוני. מצלמת רשת ומקרן, בלי חלק חומרי.</dd>
+  </dl>
+</section>
+
+<!-- ============ CONCEPT C ============ -->
+<section class="concept" id="c">
+  <div class="head"><div class="eyebrow">Concept C</div><span class="tag">LIVE · SOUND · FILM</span></div>
+  <h2>שעת עומס</h2>
+  <div class="sub">שבוע של תל אביב כפרטיטורה, בשבע דקות</div>
+  <div class="stage"><canvas id="cC" width="880" height="300" aria-label="סקיצה: 192 שעות של NO2 כפסים צפופים עם ראש נגינה"></canvas>
+    <div class="cap"><span>NO₂ · 192 שעות · 2–9.12.2026 · כל פס הוא שעה</span><span class="num" id="capC"></span></div></div>
+  <dl class="spec">
+    <dt>קונספט</dt><dd>סרט נתונים קולי שרץ בלופ. כל שעה בשבוע האחרון היא 2 שניות. NO₂ הוא קול נמוך של תנועה, חלקיקים הם רחש, ואוזון הוא צליל גבוה ודק. מעל זה מופיעים שמות של תחנות ניטור ושל רחובות, יהודה מכבי ולוינסקי. הלופ תמיד נגמר ב"עכשיו", בנתון החי.</dd>
+    <dt>מיפוי</dt><dd>הסאונד והוויזואל עוקבים אחרי הקצב היומי. בנתוני השבוע רואים שיא NO₂ בערב (<span class="num">47.5</span> ב־8.12 בשעה 23:00, נתוני מודל). עומס התנועה של העיר נשמע.</dd>
+    <dt>חוזקה וחולשה</dt><dd><strong>חוזקה:</strong> הכי יציב בתערוכה, ואיכות קולנועית. <strong>חולשה:</strong> כמעט אין בו נוכחות של הקהל, שהיא דרישה מרכזית במטלה. זה "מסך שמסתכלים עליו".</dd>
+    <dt>מאמץ</dt><dd>נמוך. רלוונטי כחלק מוזיקלי בתוך A.</dd>
+  </dl>
+</section>
+
+<!-- ============ CONCEPT D ============ -->
+<section class="concept" id="d">
+  <div class="head"><div class="eyebrow">Concept D</div><span class="tag">LIVE · MEASURED · TWO BODIES</span></div>
+  <h2>שתי תחנות</h2>
+  <div class="sub">אותה עיר, אותה שעה, אוויר אחר</div>
+  <div class="stage"><canvas id="cD" width="880" height="320" aria-label="סקיצה להמחשה: שתי רצועות נייר עם צפיפות פיח שונה"></canvas>
+    <div class="cap"><span>המחשה בלבד · יוחלף בנתוני מדידה חיים מ־WAQI</span><span></span></div></div>
+  <dl class="spec">
+    <dt>קונספט</dt><dd>שתי רצועות נייר וזוג סימונים על הרצפה. אחת מייצגת את <strong>תחנת התחבורה בלוינסקי</strong>, ליד התחנה המרכזית, שהוכרזה ב־2022 "מוקד זיהום". השנייה מייצגת <strong>תחנת רקע</strong> בצפון. מבקר שעומד על סימון "נושם" את האוויר של אותה תחנה, והרצועה שלו מתלכלכת לפי המדידה החיה.</dd>
+    <dt>מיפוי</dt><dd>שתי מדידות אמיתיות ובזמן אמת מתחנות המשרד, דרך WAQI. הפער ביניהן הוא העבודה.</dd>
+    <dt>חוזקה וחולשה</dt><dd><strong>חוזקה:</strong> נרטיב של צדק, כלומר מי נושם מה. <strong>חולשה:</strong> הנתונים על אי־שוויון בתל אביב חלקיים. סקר תושבים שמדבר על "פי 3" הוא עבודת הסברה, לא מחקר מבוקר. העבודה דורשת טוקן ותלויה בתחנות שמשדרות, וקל ליפול לסיסמה.</dd>
+    <dt>מאמץ</dt><dd>בינוני. מתאים כהרחבה ל־A.</dd>
+  </dl>
+</section>
+
+<section>
+  <div class="eyebrow">04 · Evaluation</div>
+  <h2>הערכה השוואתית</h2>
+  <p style="margin-top:14px">הציונים הם 1–5. למושגים, לרגש ולמקוריות יש משקל כפול, כמו שביקשת.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>קריטריון</th><th>משקל</th><th>A · מה שנשאר</th><th>B · חשיפה</th><th>C · שעת עומס</th><th>D · שתי תחנות</th></tr></thead>
+    <tbody>
+      <tr><td>עומק מושגי</td><td class="s">×2</td><td class="s">5</td><td class="s">4</td><td class="s">3</td><td class="s">4</td></tr>
+      <tr><td>אימפקט רגשי</td><td class="s">×2</td><td class="s">5</td><td class="s">4</td><td class="s">4</td><td class="s">3</td></tr>
+      <tr><td>מקוריות ביחס לכיתה ולעולם</td><td class="s">×2</td><td class="s">5</td><td class="s">2</td><td class="s">3</td><td class="s">4</td></tr>
+      <tr><td>קשר משמעותי בין הדאטה לחוויה</td><td class="s">×2</td><td class="s">5</td><td class="s">4</td><td class="s">4</td><td class="s">4</td></tr>
+      <tr><td>נוכחות וגוף (דרישת המטלה)</td><td class="s">×1</td><td class="s">5</td><td class="s">5</td><td class="s">2</td><td class="s">4</td></tr>
+      <tr><td>דאטה חי ומשמעותי</td><td class="s">×1</td><td class="s">5</td><td class="s">4</td><td class="s">4</td><td class="s">5</td></tr>
+      <tr><td>טיפוגרפיה ושפה חזותית</td><td class="s">×1</td><td class="s">5</td><td class="s">3</td><td class="s">4</td><td class="s">3</td></tr>
+      <tr><td>היתכנות בארבעה ימים</td><td class="s">×1</td><td class="s">4</td><td class="s">4</td><td class="s">5</td><td class="s">3</td></tr>
+      <tr><td>אמינות בתערוכה</td><td class="s">×1</td><td class="s">4</td><td class="s">3</td><td class="s">5</td><td class="s">3</td></tr>
+      <tr><td>מעט עבודה ידנית</td><td class="s">×1</td><td class="s">4</td><td class="s">4</td><td class="s">5</td><td class="s">3</td></tr>
+      <tr><td>שלמות נתונים ואתיקה</td><td class="s">×1</td><td class="s">5</td><td class="s">4</td><td class="s">5</td><td class="s">3</td></tr>
+      <tr class="total"><td>סה"כ משוקלל (מתוך 75)</td><td></td><td class="s">72</td><td class="s">55</td><td class="s">58</td><td class="s">54</td></tr>
+    </tbody>
+  </table></div>
+  <p style="margin-top:24px"><strong>ההמלצה: A, עם שני רכיבים מושאלים.</strong> מ־B לוקחים את <em>העקבה שנשארת</em>: הדף זוכר את כל המבקרים של היום. מ־C לוקחים את <em>הקצב היומי</em>: 72 הנשיפות עוברות דרך שעות העומס. כיוון D נשאר הרחבה אם יישאר זמן.<br>הסיבה: A הוא היחיד שבו המכניקה <em>עצמה</em> היא הטיעון. אי אפשר לראות נשימה אחת, וכל ההצטברות כן נראית. הוא עונה ישירות על שלוש הביקורות: סביבה רציפה אחת, טריק שנתפס בנשיפה הראשונה, וסוף אנושי וסופי. הוא גם מגשים את מה שאהבת בהשראה, זיהום שמופיע <em>בתוך האות</em>, ואת השילוב של אלמנט פיזי.</p>
+  <p><strong>אתגר לשיקולך:</strong> השם "זיהום אוויר בתל אביב" מזמין מפה ואדום. אני ממליץ לוותר על מפה לגמרי. המקום נוכח בשמות השעות והתחנות ובמילה הרשמית, לא בגיאוגרפיה.</p>
+</section>
+
+<section>
+  <div class="eyebrow">05 · Production</div>
+  <h2>ארבעה ימים</h2>
+  <ol class="plan">
+    <li><span class="d">רביעי · היום</span><div>את בוחרת כיוון. אני בונה את הליבה: שכבת דאטה עם גיבוי, מנוע פיח, זיהוי נשיפה ומסך כיול. הכל עובד בדפדפן.</div></li>
+    <li><span class="d">חמישי</span><div>אני: טיפוגרפיה, רצף הגילוי, סאונד וטקסטים. את: קונה נייר, צנצנת ופחם, ובודקת מיקרופון ומקרן.</div></li>
+    <li><span class="d">שישי</span><div>הרצה מלאה על נייר ומקרן. כיול ותיקונים, וצילום תיעוד.</div></li>
+    <li><span class="d">שבת–ראשון</span><div>README, טקסט קיר, מצגת הגשה, פרסום ב־GitHub Pages, וסרטון גיבוי למקרה של תקלה.</div></li>
+    <li><span class="d">שני</span><div>הגשה.</div></li>
+  </ol>
+</section>
+
+<section>
+  <div class="eyebrow">06 · Data integrity</div>
+  <h2>מה אמיתי ומה לא</h2>
+  <div class="tablewrap"><table class="honest">
+    <tbody>
+      <tr><td>חי · מודל</td><td>Open-Meteo Air Quality, תחזית CAMS ברזולוציה של כ־11 ק"מ. לא חיישן. העבודה תכתוב "מודל" בגלוי. נבדק היום: CORS פתוח ואין צורך במפתח.</td></tr>
+      <tr><td>חי · רשמי</td><td>תחזית איכות האוויר במילים מ־data.gov.il, לפי אזור (גוש דן). נבדק היום: "טובה".</td></tr>
+      <tr><td>חי · מדידה</td><td>WAQI, תחנות המשרד (למשל לוינסקי). דורש טוקן חינמי. אופציונלי.</td></tr>
+      <tr><td>היסטורי · מאומת</td><td>5,510 מקרי מוות ו־16.8 µg/m³: דוח המשרדים, דצמבר 2024. הנחיות WHO 2021.</td></tr>
+      <tr><td>הערכה</td><td>נפח נשימה יומי, המנה בנשימה, ו־4–5 גרם במשך חיים. חישובים שלנו, מסומנים כהערכה.</td></tr>
+      <tr><td>פרשנות אמנותית</td><td>"דחיסת שנה" וגודל הגרגר על המסך. מטאפורה, לא קנה מידה.</td></tr>
+      <tr><td>לא נמצא מקור</td><td>מספר החלקיקים בנשימה, ומחקר מבוקר על אי־שוויון בחשיפה בתל אביב. לא ייכנסו לעבודה.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <div class="eyebrow">07 · References (verified)</div>
+  <h2>רפרנסים</h2>
+  <div class="refs">
+    <div class="ref"><b><a href="https://www.sciencehistory.org/sensing-change-particle-falls/">Particle Falls</a></b> · Andrea Polli, 2010– <span>· ריכוז PM2.5 חי כהפרעה על מפל אור רגוע. העיקרון: בסיס שקט, והזיהום כשיבוש שלו.</span></div>
+    <div class="ref"><b><a href="https://www.lozano-hemmer.com/vicious_circular_breathing.php">Vicious Circular Breathing</a></b> · Rafael Lozano-Hemmer, 2013 <span>· אוויר שנשפו מבקרים קודמים. העיקרון: אוויר משותף הוא חשיפה משותפת.</span></div>
+    <div class="ref"><b><a href="https://www.stefanieposavec.com/projects/airtransformed">Air Transformed</a></b> · Stefanie Posavec &amp; Miriam Quick, 2015 <span>· משקפיים שהזיהום מטשטש. העיקרון: הדאטה כחסם לחושים.</span></div>
+    <div class="ref"><b><a href="https://www.michaelpinsky.com/project/pollution-pods/">Pollution Pods</a></b> · Michael Pinsky, 2018 <span>· חמש כיפות עם האוויר של חמש ערים. העיקרון: חוויה, ולא תיאור, יוצרת דאגה (Weber 2006).</span></div>
+    <div class="ref"><b><a href="https://www.birmingham.ac.uk/news/2024/painting-with-light-illuminates-photo-evidence-of-air-pollution">Air of the Anthropocene</a></b> · Robin Price &amp; Francis Pope, 2021–24 <span>· כל חלקיק הוא נקודת אור שאפשר לספור.</span></div>
+    <div class="ref"><b><a href="https://ualresearchonline.arts.ac.uk/id/eprint/12520/">Mephitic Air</a></b> · Revell &amp; Goatley, 2017 <span>· סאונד שמצביע על מקור הזיהום, לא צליל ניטרלי.</span></div>
+    <div class="ref"><b><a href="https://shootismoke.app/">Sh**t! I Smoke</a></b> · Coelho &amp; Martiny <span>· תרגום ליחידה מוכרת: 22 µg/m³ שווים בערך סיגריה ביום (Berkeley Earth).</span></div>
+    <div class="ref"><b><a href="https://dlab.sauder.ubc.ca/sjdm/journal/7303a/jdm7303a.htm">Psychic numbing</a></b> · Paul Slovic, 2007 <span>· הרגש לא גדל עם המספר. לכן נשימה אחת ולא 5,510.</span></div>
+    <div class="ref"><b>The Paradox of Large Numbers</b> · Alyssa Fowers, Open Visualization Academy <span>· One mark per unit, Delayed reveal, Intentional overwhelm.</span></div>
+  </div>
+</section>
+
+</div>
+
+<script>
+(()=>{
+const PM=[27.6,28.8,24.5,19.0,12.2,15.7,15.0,13.3,10.1,7.9,5.2,4.7,4.7,5.0,4.8,5.5,4.9,5.8,5.6,6.2,6.1,5.7,5.5,4.7,4.3,4.4,3.9,4.1,3.9,4.3,4.3,4.0,4.5,4.7,4.0,3.7,3.9,3.7,3.8,4.0,4.4,4.1,3.9,3.8,4.2,4.1,4.2,4.8,4.4,4.3,3.3,3.1,3.8,3.8,3.9,3.9,6.1,7.2,7.1,5.7,4.8,4.1,3.6,3.4,2.9,2.4,2.8,3.5,4.0,4.4,4.3,4.1,5.1,4.9,4.5,4.7,5.2,5.2,5.0,6.3,7.1,7.1,6.7,5.3,4.8,4.5,4.0,3.4,3.5,4.1,5.4,6.0,6.5,8.0,7.7,6.8,6.5,6.2,5.5,5.9,7.6,6.6,7.0,7.5,8.1,8.7,7.7,7.3,6.6,5.5,4.6,4.1,3.9,4.8,4.4,4.1,4.2,4.5,4.7,4.5,4.2,3.9,4.4,3.7,3.3,3.6,3.0,3.4,3.9,3.8,3.7,3.7,3.5,3.6,3.7,3.8,3.7,3.4,3.4,3.6,3.6,3.4,2.9,2.9,2.4,2.2,2.2,2.1,2.5,2.3,2.5,2.5,2.6,2.4,2.4,2.4,2.5,2.5,2.4,2.5,2.7,3.3,3.8,4.0,4.2,4.6,5.7,9.0,12.2,8.3,5.5,5.7,5.7,6.1,6.7,7.1,6.4,5.1,5.1,4.5,4.8,3.8,2.9,2.9,3.4,4.2,5.8,5.8,7.6,5.8,6.1,6.3];
+const NO2=[47.2,29.8,19.1,18.0,13.3,12.6,14.0,15.7,14.5,14.9,13.3,8.8,5.8,5.8,5.2,6.5,9.0,14.6,20.6,21.8,20.0,17.4,15.9,12.8,9.4,6.6,4.3,4.9,4.8,5.2,7.4,7.5,10.1,7.9,5.8,5.0,4.0,3.3,3.3,3.4,4.5,6.4,8.6,11.1,16.3,18.4,19.3,28.8,27.4,22.7,12.6,17.0,19.0,17.9,16.8,15.9,17.6,17.2,14.3,10.2,5.8,4.8,4.7,5.1,5.6,6.3,6.7,8.8,10.0,10.0,10.8,9.8,7.5,6.6,7.8,6.4,6.2,8.2,9.8,11.2,10.8,9.7,9.3,9.9,10.2,9.3,8.2,6.4,7.0,7.7,9.5,18.1,26.1,27.7,27.2,26.9,24.5,20.8,15.9,18.3,17.8,14.9,13.8,14.4,13.8,12.3,10.8,9.6,8.7,6.9,6.3,6.1,6.7,7.2,8.3,9.2,8.3,8.1,6.2,5.0,3.9,2.3,1.8,1.7,1.7,1.7,1.9,3.0,3.9,3.2,2.5,2.2,1.9,1.9,1.9,2.1,2.7,3.4,4.0,3.9,3.7,3.3,2.9,2.5,2.3,2.1,3.1,3.0,2.2,2.9,2.9,3.9,4.0,4.0,3.2,2.7,2.7,2.8,2.9,3.4,5.2,10.0,10.6,13.6,21.4,22.4,27.0,47.5,46.5,37.8,28.0,26.6,24.6,22.2,28.3,29.5,26.0,21.7,17.2,15.1,10.4,9.5,8.9,8.9,10.9,15.3,31.8,35.5,41.5,47.2,43.9,37.3];
+const DAYS=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+const start=new Date(2026,11,2,0,0); // Wed 2 Dec 2026, local Israel time
+const hourLabel=i=>{const d=new Date(start.getTime()+i*3600e3);return `יום ${DAYS[d.getDay()]} ${String(d.getDate()).padStart(2,'0')}.12 · ${String(d.getHours()).padStart(2,'0')}:00`;};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const GR_PER_UG=8/0.0005; // 8 grains per (1 µg/m³ × 0.5 L) dose
+function fit(c){const r=c.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);const w=Math.max(300,r.width),h=w*(c.height/c.width);c._w=w;c._h=h;c.width=w*dpr;c.height=h*dpr;const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return x;}
+function rnd(a,b){return a+Math.random()*(b-a);}
+
+document.fonts.ready.then(()=>{
+/* ---------- A: the word that gets sooted ---------- */
+const cA=document.getElementById('cA');const ratioA=420/880;
+let xA,W,H,mask=[],idx=0,grains=[],busy=false,auto=null;
+function buildA(){cA.width=880;cA.height=420;xA=fit(cA);W=cA._w;H=cA._h;
+  const o=document.createElement('canvas');o.width=Math.round(W);o.height=Math.round(H);const ox=o.getContext('2d');
+  ox.fillStyle='#000';ox.textAlign='center';ox.textBaseline='middle';ox.direction='rtl';
+  let fs=H*0.62;ox.font=`900 ${fs}px "Frank Ruhl Libre", serif`;while(ox.measureText('טובה').width>W*0.82){fs*=0.95;ox.font=`900 ${fs}px "Frank Ruhl Libre", serif`;}
+  ox.fillText('טובה',W/2,H*0.47);const d=ox.getImageData(0,0,o.width,o.height).data;mask=[];
+  for(let y=0;y<o.height;y+=2)for(let x=0;x<o.width;x+=2)if(d[(y*o.width+x)*4+3]>128)mask.push([x,y]);
+  A_fs=fs;drawA();}
+let A_fs=100;
+function drawA(scale=1){xA.clearRect(0,0,W,H);xA.save();xA.translate(W/2,H*0.47);xA.scale(scale,scale);
+  xA.fillStyle=css('--ink');xA.textAlign='center';xA.textBaseline='middle';xA.direction='rtl';xA.font=`900 ${A_fs}px "Frank Ruhl Libre", serif`;xA.fillText('טובה',0,0);xA.restore();
+  xA.font=`400 12px "IBM Plex Mono", monospace`;xA.fillStyle=css('--ink-2');xA.textAlign='right';xA.direction='rtl';
+  xA.fillText('תחזית איכות האוויר הרשמית · גוש דן',W-14,22);
+  const g=css('--grain');for(const p of grains){xA.fillStyle=`rgba(${p[3]||g},${p[2]})`;xA.fillRect(p[0],p[1],p[4],p[4]);}}
+function addGrains(n,dusty,spread=1){const g=css('--grain');const dustRGB='154,118,49';
+  for(let k=0;k<n;k++){let x,y;if(Math.random()<0.78&&mask.length){const m=mask[(Math.random()*mask.length)|0];x=m[0]+rnd(-2,2)*spread;y=m[1]+rnd(-2,2)*spread;}else{x=rnd(0,W);y=rnd(H*0.1,H*0.92);}
+    grains.push([x,y,rnd(.35,.8),dusty&&Math.random()<.5?dustRGB:null,rnd(1,2.2)]);}}
+function breath(){if(busy)return;busy=true;const i=idx%PM.length;idx++;
+  const dose=PM[i]*0.0005;const n=Math.round(dose*GR_PER_UG);const dusty=PM[i]>12;
+  document.getElementById('capA').textContent=hourLabel(i);
+  document.getElementById('capA2').textContent=`PM2.5 ${PM[i].toFixed(1)} µg/m³ · ${dose.toFixed(4)} µg בנשיפה`;
+  const t0=performance.now(),dur=reduce?1:700;let added=0;
+  (function step(t){const p=Math.min(1,(t-t0)/dur);const s=1+Math.sin(p*Math.PI)*0.025;const want=Math.round(n*p);addGrains(want-added,dusty);added=want;drawA(s);
+    if(p<1)requestAnimationFrame(step);else busy=false;})(t0);}
+function year(){stopAuto();const total=26000;let done=0;document.getElementById('capA').textContent='דחיסת זמן · שנה של נשימות · מטאפורה, לא קנה מידה';
+  document.getElementById('capA2').textContent='PM2.5 ממוצע ארצי 16.8 µg/m³ · 5,510';
+  (function step(){addGrains(1300,false,2.2);done+=1300;drawA();if(done<total)requestAnimationFrame(step);})();}
+function stopAuto(){if(auto){clearInterval(auto);auto=null;document.getElementById('autoA').textContent='72 נשיפות ברצף';}}
+document.getElementById('breathA').onclick=breath;
+document.getElementById('autoA').onclick=e=>{if(auto){stopAuto();return;}let k=0;e.target.textContent='עצירה';auto=setInterval(()=>{breath();if(++k>=72)stopAuto();},reduce?60:420);};
+document.getElementById('yearA').onclick=year;
+document.getElementById('resetA').onclick=()=>{stopAuto();grains=[];idx=0;document.getElementById('capA').textContent='לחצו "נשיפה" או מקש רווח';document.getElementById('capA2').textContent='';drawA();};
+addEventListener('keydown',e=>{if(e.code==='Space'&&document.activeElement.tagName!=='BUTTON'){const r=cA.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0){e.preventDefault();breath();}}});
+buildA();
+
+/* ---------- B: exposure silhouette ---------- */
+const cB=document.getElementById('cB');let xB,BW,BH,bMask=[],bG=[],bT=0;
+function buildB(){cB.width=880;cB.height=380;xB=fit(cB);BW=cB._w;BH=cB._h;const o=document.createElement('canvas');o.width=Math.round(BW);o.height=Math.round(BH);const ox=o.getContext('2d');
+  const cx=BW/2,s=BH/380;ox.fillStyle='#000';ox.beginPath();ox.ellipse(cx,BH*0.3,42*s,52*s,0,0,7);ox.fill();
+  ox.beginPath();ox.moveTo(cx-34*s,BH*0.43);ox.bezierCurveTo(cx-140*s,BH*0.48,cx-150*s,BH*0.7,cx-160*s,BH);ox.lineTo(cx+160*s,BH);ox.bezierCurveTo(cx+150*s,BH*0.7,cx+140*s,BH*0.48,cx+34*s,BH*0.43);ox.closePath();ox.fill();
+  const d=ox.getImageData(0,0,o.width,o.height).data;bMask=[];for(let y=0;y<o.height;y+=2)for(let x=0;x<o.width;x+=2)if(d[(y*o.width+x)*4+3]>128)bMask.push([x,y]);
+  B_sil=o;}
+let B_sil;
+function drawB(){xB.clearRect(0,0,BW,BH);xB.globalAlpha=0.9;xB.drawImage(B_sil,0,0,BW,BH);xB.globalCompositeOperation='source-in';xB.fillStyle=css('--paper');xB.fillRect(0,0,BW,BH);xB.globalCompositeOperation='source-over';xB.globalAlpha=1;
+  xB.strokeStyle=css('--rule');xB.strokeRect(0.5,0.5,BW-1,BH-1);const g=css('--grain');for(const p of bG){xB.fillStyle=`rgba(${g},${p[2]})`;xB.fillRect(p[0],p[1],1.6,1.6);}}
+function tickB(){const i=Math.floor(bT/6)%PM.length;bT++;const n=Math.round(PM[i]*0.9);for(let k=0;k<n;k++){const m=bMask[(Math.random()*bMask.length)|0];bG.push([m[0]+rnd(-1,1),m[1]+rnd(-1,1),rnd(.3,.75)]);}
+  if(bG.length>22000)bG=[];document.getElementById('capB').textContent=`${hourLabel(i)} · PM2.5 ${PM[i].toFixed(1)}`;drawB();}
+buildB();if(reduce){for(let k=0;k<200;k++)tickB();}else setInterval(tickB,80);
+
+/* ---------- C: NO2 score ---------- */
+const cC=document.getElementById('cC');let xC,CW,CH,ph=0;
+function drawC(){xC.clearRect(0,0,CW,CH);const n=NO2.length,pad=18,w=(CW-pad*2)/n,top=26,bot=CH-44,g=css('--grain');
+  for(let i=0;i<n;i++){const a=Math.min(1,NO2[i]/48);xC.fillStyle=`rgba(${g},${0.06+a*0.9})`;const x=CW-pad-(i+1)*w;xC.fillRect(x,top,w+0.3,bot-top);}
+  xC.fillStyle=css('--ink-2');xC.font='400 11px "IBM Plex Mono", monospace';xC.textAlign='center';
+  for(let d=0;d<8;d++){const x=CW-pad-d*24*w;xC.fillRect(x,bot+2,1,6);xC.fillText(`${2+d}.12`,x-12*w,bot+20);}
+  const px=CW-pad-(ph%n)*w;xC.fillStyle=css('--dust');xC.fillRect(px-1,top-8,2,bot-top+16);}
+function buildC(){cC.width=880;cC.height=300;xC=fit(cC);CW=cC._w;CH=cC._h;drawC();}
+buildC();if(!reduce)setInterval(()=>{ph++;const i=ph%NO2.length;document.getElementById('capC').textContent=`${hourLabel(i)} · NO₂ ${NO2[i].toFixed(1)}`;drawC();},120);
+
+/* ---------- D: two stations (illustrative) ---------- */
+const cD=document.getElementById('cD');
+function buildD(){cD.width=880;cD.height=320;const x=fit(cD),w=cD._w,h=cD._h,g=css('--grain');x.clearRect(0,0,w,h);
+  const sw=Math.min(220,w*0.32),gap=w*0.08,cols=[[w/2+gap/2,'לוינסקי · תחנת תחבורה',2400],[w/2-gap/2-sw,'אוניברסיטה · תחנת רקע',1000]];
+  for(const [x0,label,n] of cols){x.fillStyle=css('--paper');x.fillRect(x0,20,sw,h-70);x.strokeStyle=css('--rule');x.strokeRect(x0+.5,20.5,sw-1,h-71);
+    for(let k=0;k<n;k++){x.fillStyle=`rgba(${g},${rnd(.3,.75)})`;x.fillRect(x0+rnd(4,sw-6),rnd(24,h-54),1.6,1.6);}
+    x.fillStyle=css('--ink');x.font='600 14px "IBM Plex Sans Hebrew", sans-serif';x.textAlign='center';x.direction='rtl';x.fillText(label,x0+sw/2,h-30);}}
+buildD();
+
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{buildA();buildB();drawB();buildC();buildD();},200);});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{drawA();drawB();drawC();buildD();});
+});
+})();
+</script>

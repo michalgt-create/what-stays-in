@@ -1,0 +1,246 @@
+<title>מה שנשאר בפנים</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&display=swap">
+<style>
+/* One dark world on purpose: a projection on paper in a dark room. Breath = white, soot = ash, pollution event = ochre. */
+:root{--night:#08090A;--ash:#7C7A74;--hud:#4E4D49;--cal:#B4894A;color-scheme:dark;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+html,body{height:100%;margin:0;background:var(--night);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+body.nocursor,body.nocursor canvas{cursor:none}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%;cursor:pointer}
+.hud{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));font:400 11px/1.4 var(--mono);color:var(--hud);letter-spacing:.06em;pointer-events:none;direction:ltr;transition:opacity 1.2s;white-space:pre}
+#hl{left:max(16px,env(safe-area-inset-left,0px))}
+#hr{right:max(16px,env(safe-area-inset-right,0px));text-align:right}
+#hint{position:fixed;left:0;right:0;text-align:center;font:400 12px var(--mono);color:var(--hud);letter-spacing:.14em;pointer-events:none;transition:opacity 1.5s}
+#coda{position:fixed;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font:400 13px var(--mono);color:var(--ash);letter-spacing:.3em;opacity:0;transition:opacity 3s;pointer-events:none}
+#veil{position:fixed;inset:0;background:var(--night);opacity:0;pointer-events:none;transition:opacity 4s}
+#cal{position:fixed;top:calc(16px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));font:400 12px/1.7 var(--mono);color:var(--cal);direction:ltr;white-space:pre;pointer-events:none}
+</style>
+
+<canvas id="c" aria-label="נשימה שמשחררת חלקיקי פיח לפי האוויר של תל אביב; הפיח שוקע לדיונה שעולה עד לנקודת הנשימה"></canvas>
+<div class="hud" id="hl"></div>
+<div class="hud" id="hr"></div>
+<div id="hint">PRESS &amp; HOLD · לחצו והחזיקו</div>
+<div id="coda">5,510</div>
+<div id="veil"></div>
+<div id="cal" hidden></div>
+
+<script src="data/saved.js"></script>
+<script>
+(()=>{
+/* =====================================================================
+   מה שנשאר בפנים / What Stays In
+   One breath = one hour of Tel Aviv air. Grains per breath ∝ PM2.5 of that hour.
+   Keys:  Space hold = breath · M = microphone · C = calibration · F = fullscreen
+          Y = jump to the year · R = clear the sediment
+   ===================================================================== */
+const N=72;
+const LS=k=>'wsi.'+k;
+const store={get(k,d){try{const v=localStorage.getItem(LS(k));return v==null?d:JSON.parse(v);}catch(e){return d;}},
+             set(k,v){try{localStorage.setItem(LS(k),JSON.stringify(v));}catch(e){}}};
+const pad=n=>String(n).padStart(2,'0');
+const fmt=t=>`${t.slice(8,10)}.${t.slice(5,7)} ${t.slice(11,16)}`;
+
+/* ---------------- data: live → saved copy ---------------- */
+let PM=[],NO2=[],TIMES=[],SOURCE='',LIVE=false;
+function useSaved(){const s=window.SAVED_AIR;if(!s)return false;
+  PM=s.pm25.map(v=>v??0);NO2=s.no2.map(v=>v??0);TIMES=s.times.map(fmt);LIVE=false;
+  SOURCE=`SAVED ${s.fetched.slice(8,10)}.${s.fetched.slice(5,7)}.${s.fetched.slice(0,4)} · CAMS MODEL`;return true;}
+async function fetchLive(){
+  try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),6000);
+    const r=await fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=32.08&longitude=34.78&hourly=pm2_5,nitrogen_dioxide&past_days=4&forecast_days=1&timezone=Asia%2FJerusalem',{cache:'no-store',signal:ctl.signal});
+    clearTimeout(to);const j=await r.json();const t=j.hourly.time;
+    const now=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Jerusalem'}));
+    const e=t.indexOf(`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}T${pad(now.getHours())}:00`)+1;
+    if(e<N+1)throw 0;const s=e-N,pm=j.hourly.pm2_5.slice(s,e);if(pm.some(v=>v==null))throw 0;
+    return {pm,no2:j.hourly.nitrogen_dioxide.slice(s,e).map(v=>v??0),times:t.slice(s,e).map(fmt)};
+  }catch(e){return null;}}
+async function refreshData(startup){if(!startup&&(breathCount>0||holding||finale))return; // never swap data in the middle of a cycle
+  const d=await fetchLive();if(d&&(startup||breathCount===0)&&!holding){PM=d.pm;NO2=d.no2;TIMES=d.times;LIVE=true;SOURCE='LIVE · CAMS MODEL';calibrate();hud();}
+  else if(!LIVE&&!PM.length)useSaved();}
+useSaved();
+setInterval(refreshData,15*60*1000);
+
+/* ---------------- canvas & state ---------------- */
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const sed=document.createElement('canvas'),sx=sed.getContext('2d');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const COLW=3,K=110;            // K: grains per (µg/m³) in one breath → one grain = one fixed dose
+let W,H,DPR,cols,height,mouth,GRAIN_H=1;
+let mouthRel=store.get('mouth',{x:.5,y:.5});
+let threshold=store.get('thr',.05);
+function calibrate(){const total=Math.max(1,PM.reduce((a,b)=>a+b,0)*K);GRAIN_H=.13*H*cols/total;}
+function resize(){DPR=Math.min(2,devicePixelRatio||1);
+  W=Math.max(2,innerWidth||document.documentElement.clientWidth);H=Math.max(2,innerHeight||document.documentElement.clientHeight);
+  cv.width=sed.width=W*DPR;cv.height=sed.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);sx.setTransform(DPR,0,0,DPR,0,0);
+  cols=Math.ceil(W/COLW);height=new Float32Array(cols);placeMouth();calibrate();}
+function placeMouth(){mouth={x:mouthRel.x*W,y:mouthRel.y*H};const h=document.getElementById('hint');h.style.top=(mouth.y+46)+'px';}
+resize();
+
+const sprite=document.createElement('canvas');sprite.width=sprite.height=64;
+{const g=sprite.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(242,241,236,1)');gr.addColorStop(.4,'rgba(242,241,236,.35)');gr.addColorStop(1,'rgba(242,241,236,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);}
+
+let puffs=[],grains=[],breathCount=0,holding=false,bt=0,toEmit=0,emitted=0,curHour=0,finale=false,frozen=false,tSec=0,calMode=false,micOn=false,micLevel=0;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function grainColor(i){
+  if(PM[i]>10) return `hsl(36,${38+Math.random()*12}%,${46+Math.random()*10}%)`;  // pollution event: ochre
+  const dark=Math.min(1,NO2[i]/45);                                                  // traffic hours: darker ash
+  return `hsl(40,${4+dark*6}%,${62-dark*26+Math.random()*10}%)`;}
+
+/* ---------------- persistence: the sediment survives a reload / crash ---------------- */
+function today(){const d=new Date();return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;}
+let saveT=0;
+function saveState(force){const now=performance.now();if(W<=2||H<=2||(!force&&now-saveT<20000))return;saveT=now;
+  try{store.set('state',{day:today(),W,H,breathCount,height:Array.from(height,v=>Math.round(v*10)/10),img:sed.toDataURL('image/webp',.85)});}catch(e){}}
+// put a sediment image + column heights (from any screen size) onto the current screen, scaled
+function applySediment(src,oldHeights,oldH){const sy=H/oldH,n=oldHeights.length;
+  for(let c=0;c<cols;c++)height[c]=oldHeights[Math.min(n-1,Math.floor(c*n/cols))]*sy;
+  sx.save();sx.setTransform(1,0,0,1,0,0);sx.clearRect(0,0,sed.width,sed.height);sx.drawImage(src,0,0,sed.width,sed.height);sx.restore();}
+function restoreState(){const s=store.get('state',null);if(!s||s.day!==today()||s.breathCount>=N||!s.img)return;
+  breathCount=s.breathCount;const im=new Image();im.onload=()=>applySediment(im,s.height,s.H);im.src=s.img;}
+restoreState();
+
+/* ---------------- audio ---------------- */
+let AC,master,muffle,breathGain,breathBP,droneGain,droneLP,noiseBuf,roarGain;
+function audio(){if(AC){if(AC.state==='suspended')AC.resume();return;}
+  try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
+  master=AC.createGain();master.gain.value=.9;muffle=AC.createBiquadFilter();muffle.type='lowpass';muffle.frequency.value=16000;
+  muffle.connect(master);master.connect(AC.destination);
+  noiseBuf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=noiseBuf.getChannelData(0);let b=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;b=.97*b+.03*w;d[i]=w*.5+b*2;}
+  const n=AC.createBufferSource();n.buffer=noiseBuf;n.loop=true;
+  breathBP=AC.createBiquadFilter();breathBP.type='bandpass';breathBP.frequency.value=700;breathBP.Q.value=.7;
+  breathGain=AC.createGain();breathGain.gain.value=0;n.connect(breathBP).connect(breathGain).connect(muffle);n.start();
+  droneLP=AC.createBiquadFilter();droneLP.type='lowpass';droneLP.frequency.value=900;droneGain=AC.createGain();droneGain.gain.value=0;
+  [[49,'sine',.6],[73.5,'triangle',.25],[98.2,'sine',.15]].forEach(([f,t,g])=>{const o=AC.createOscillator(),gg=AC.createGain();o.type=t;o.frequency.value=f;gg.gain.value=g;o.connect(gg).connect(droneLP);o.start();});
+  droneLP.connect(droneGain).connect(muffle);
+  const r=AC.createBufferSource();r.buffer=noiseBuf;r.loop=true;const rl=AC.createBiquadFilter();rl.type='lowpass';rl.frequency.value=500;roarGain=AC.createGain();roarGain.gain.value=0;
+  r.connect(rl).connect(roarGain).connect(master);r.start();}
+let ticksThisFrame=0;
+function tick(x,bright){if(!AC||ticksThisFrame>3||frozen)return;ticksThisFrame++;
+  const s=AC.createBufferSource();s.buffer=noiseBuf;const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=2500+bright*4500;
+  const g=AC.createGain(),t=AC.currentTime;g.gain.setValueAtTime(.05+Math.random()*.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+.012);
+  s.connect(hp).connect(g);if(AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,x/W*2-1));g.connect(p).connect(muffle);}else g.connect(muffle);
+  s.start(t,Math.random()*1.5,.02);}
+function breathSound(on){if(!AC)return;const t=AC.currentTime;breathGain.gain.cancelScheduledValues(t);breathBP.frequency.cancelScheduledValues(t);
+  if(on){breathGain.gain.setTargetAtTime(micOn?.22:.55,t,.08);breathBP.frequency.setValueAtTime(950,t);breathBP.frequency.exponentialRampToValueAtTime(420,t+2.2);}
+  else breathGain.gain.setTargetAtTime(0,t,.25);}
+function fill(){const c=Math.max(0,Math.min(cols-1,Math.floor(mouth.x/COLW)));return Math.min(1,height[c]/Math.max(1,H-mouth.y));}
+function sound(){if(!AC||frozen)return;const f=fill(),t=AC.currentTime;
+  droneGain.gain.setTargetAtTime(.02+f*.22,t,.5);droneLP.frequency.setTargetAtTime(900-f*700,t,.5);
+  muffle.frequency.setTargetAtTime(16000*Math.pow(1-f,2.2)+350,t,.6);}
+
+/* ---------------- breath ---------------- */
+const hl=document.getElementById('hl'),hr=document.getElementById('hr'),hint=document.getElementById('hint');
+function hud(){const i=Math.min(curHour,N-1);
+  hl.textContent=(breathCount||holding)&&PM.length?`${TIMES[i]}   PM2.5 ${PM[i].toFixed(1)} µg/m³`:'';
+  hr.textContent=`${SOURCE}   ${pad(Math.min(breathCount+(holding?1:0),N))}/${N}`;}
+function startBreath(){if(holding||finale||!PM.length)return;holding=true;bt=0;curHour=breathCount%N;toEmit=Math.round(PM[curHour]*K);emitted=0;breathSound(true);hint.style.opacity=0;hud();}
+function endBreath(){if(!holding)return;holding=false;breathSound(false);emitGrains(toEmit-emitted);breathCount++;hud();saveState(true);
+  if(breathCount>=N)setTimeout(startFinale,4500);}
+function emitGrains(n){const c=curHour;for(let k=0;k<n;k++){const a=rnd(-Math.PI,Math.PI),sp=Math.pow(Math.random(),.7)*W*.0085;
+  grains.push({x:mouth.x+rnd(-6,6),y:mouth.y+rnd(-6,6),vx:Math.cos(a)*sp*1.3,vy:Math.sin(a)*sp*.6-.8,c:grainColor(c),s:rnd(1,2.1),seed:Math.random()*99,h:GRAIN_H,br:Math.random()});}emitted+=n;}
+
+/* ---------------- the year: everything falls at once ---------------- */
+let torrentT=0;
+function startFinale(){if(finale)return;finale=true;torrentT=0;if(holding){holding=false;breathSound(false);}hl.style.opacity=hr.style.opacity=0;hint.style.opacity=0;
+  if(AC)roarGain.gain.setTargetAtTime(.35,AC.currentTime,2.5);}
+function torrent(dt){torrentT+=dt;const n=Math.min(260,Math.round(40+torrentT*30));
+  for(let k=0;k<n;k++)grains.push({x:rnd(0,W),y:rnd(-60,0),vx:rnd(-.2,.2),vy:rnd(4,9),c:`hsl(40,${4+Math.random()*6}%,${34+Math.random()*30}%)`,s:rnd(2,3.6),seed:Math.random()*99,h:GRAIN_H*5,br:.2,fast:1});
+  if((fill()>=1&&height.every(v=>v>H-mouth.y-60))||torrentT>16)silence();}
+function silence(){frozen=true;grains=[];puffs=[];
+  if(AC){const t=AC.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(0,t+.08);roarGain.gain.cancelScheduledValues(t);roarGain.gain.setValueAtTime(0,t+.1);}
+  setTimeout(()=>document.getElementById('coda').style.opacity=1,3500);
+  setTimeout(()=>document.getElementById('veil').style.opacity=1,14000);
+  setTimeout(()=>{clearAll();refreshData();},18500);}
+function clearAll(){sx.save();sx.setTransform(1,0,0,1,0,0);sx.clearRect(0,0,sed.width,sed.height);sx.restore();
+  height.fill(0);puffs=[];grains=[];breathCount=0;finale=frozen=holding=false;
+  document.getElementById('coda').style.opacity=0;document.getElementById('veil').style.opacity=0;hl.style.opacity=hr.style.opacity=1;hint.style.opacity=1;
+  if(AC){const t=AC.currentTime;master.gain.cancelScheduledValues(t);master.gain.setTargetAtTime(.9,t,.5);muffle.frequency.setValueAtTime(16000,t);}
+  saveState(true);hud();}
+
+/* ---------------- loop ---------------- */
+let last=performance.now();
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000),f=dt*60;last=now;tSec+=dt;ticksThisFrame=0;
+  if(!frozen){
+    if(holding){bt+=dt;
+      if(bt<2.6)for(let k=0;k<(reduce?4:12);k++){const a=rnd(-Math.PI,Math.PI),sp=rnd(1.5,7.5)*(1-bt/3.2);puffs.push({x:mouth.x+rnd(-4,4),y:mouth.y+rnd(-4,4),vx:Math.cos(a)*sp*1.25,vy:Math.sin(a)*sp*.7,age:0,life:rnd(1.8,3.6),r:rnd(8,18),seed:Math.random()*9});}
+      const want=Math.round(toEmit*Math.min(1,bt/1.1));if(want>emitted)emitGrains(want-emitted);
+      if(micOn&&bt>5)endBreath();}
+    if(finale)torrent(dt);
+    for(let i=puffs.length-1;i>=0;i--){const p=puffs[i];p.age+=dt;if(p.age>p.life){puffs.splice(i,1);continue;}
+      p.vx*=Math.pow(.955,f);p.vy=p.vy*Math.pow(.955,f)-.01*f;p.x+=p.vx*f+Math.sin(p.y*.01+tSec*1.3+p.seed)*.5*f;p.y+=p.vy*f+Math.cos(p.x*.01+tSec+p.seed)*.3*f;p.r+=.9*f;}
+    for(let i=grains.length-1;i>=0;i--){const g=grains[i];
+      if(g.fast)g.vy+=.25*f;else{g.vx*=Math.pow(.975,f);g.vy=g.vy*Math.pow(.98,f)+.02*f;const term=H*.0045;if(g.vy>term)g.vy=term;}
+      g.vx+=Math.sin(g.y*.011+g.seed+tSec*.7)*.008*f;g.x+=g.vx*f;g.y+=g.vy*f;
+      if(g.x<0){g.x=0;g.vx=Math.abs(g.vx)*.3;}else if(g.x>=W){g.x=W-1;g.vx=-Math.abs(g.vx)*.3;} // every grain lands: no data lost off-screen
+      let c=Math.floor(g.x/COLW);if(g.y>=H-height[c]){
+        for(let k=0;k<6;k++){const h0=height[c],l=c>0?height[c-1]:1e9,r=c<cols-1?height[c+1]:1e9,rep=Math.max(2,g.h*2);
+          if(l<h0-rep&&l<=r)c--;else if(r<h0-rep)c++;else break;}
+        sx.fillStyle=g.c;sx.fillRect(c*COLW+Math.random()*COLW,H-height[c]-g.s,g.s,g.s);height[c]+=g.h;
+        if(Math.random()<.25)tick(g.x,g.br);grains.splice(i,1);}}
+    sound();if(!holding&&!grains.length)saveState(false);}
+  try{draw();}catch(e){}}
+
+function draw(){ctx.globalCompositeOperation='source-over';ctx.fillStyle='#08090A';ctx.fillRect(0,0,W,H);
+  ctx.drawImage(sed,0,0,W,H);
+  const buried=fill(),pulse=holding?1:.55+.45*Math.sin(tSec*1.25);
+  const r=(holding?9:5+pulse*2)*(1-buried*.6);ctx.globalAlpha=(.35+.5*pulse)*(1-buried*.92);ctx.drawImage(sprite,mouth.x-r*3,mouth.y-r*3,r*6,r*6);ctx.globalAlpha=1;
+  ctx.globalCompositeOperation='lighter';
+  for(const p of puffs){const a=.022*Math.pow(1-p.age/p.life,1.5)*Math.min(1,p.age*5);ctx.globalAlpha=a;ctx.drawImage(sprite,p.x-p.r,p.y-p.r,p.r*2,p.r*2);}
+  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+  ctx.globalAlpha=.55;for(const g of grains){ctx.fillStyle=g.c;const len=Math.max(1,Math.min(7,g.vy*2.2));ctx.fillRect(g.x,g.y-len,.9,len);}ctx.globalAlpha=1;
+  if(calMode)drawCal();}
+
+/* ---------------- calibration overlay (C) ---------------- */
+const calEl=document.getElementById('cal');
+function drawCal(){ctx.strokeStyle='#B4894A';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(mouth.x-40,mouth.y);ctx.lineTo(mouth.x+40,mouth.y);ctx.moveTo(mouth.x,mouth.y-40);ctx.lineTo(mouth.x,mouth.y+40);ctx.stroke();
+  ctx.beginPath();ctx.arc(mouth.x,mouth.y,22,0,7);ctx.stroke();
+  // mic meter
+  const mx=16,my=H-60,mw=Math.min(320,W-32);ctx.strokeRect(mx,my,mw,10);ctx.fillStyle='#B4894A';ctx.fillRect(mx,my,mw*Math.min(1,micLevel/.2),10);
+  const tx=mx+mw*Math.min(1,threshold/.2);ctx.fillStyle='#F2F1EC';ctx.fillRect(tx-1,my-6,2,22);
+  calEl.textContent=`CALIBRATION\n\narrows        move the breath point onto the hole in the paper (shift = faster)\n+ / -         breath threshold   ${threshold.toFixed(3)}\nmic level     ${micLevel.toFixed(3)}   ${micOn?'(mic on)':'(press M to turn the mic on)'}\nF             fullscreen\nR             clear the sediment\nC             close calibration\n\ndata          ${SOURCE}\nscreen        ${W}x${H}`;}
+
+/* ---------------- input ---------------- */
+let lastInput=performance.now(),auto=false,autoTimer=null,cursorT=null;
+function user(){lastInput=performance.now();if(auto){auto=false;clearTimeout(autoTimer);if(holding)endBreath();}audio();}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();user();startBreath();});
+addEventListener('pointerup',()=>{if(!auto&&!micOn)endBreath();});addEventListener('pointercancel',()=>{if(!auto&&!micOn)endBreath();});
+addEventListener('pointermove',()=>{document.body.classList.remove('nocursor');clearTimeout(cursorT);cursorT=setTimeout(()=>document.body.classList.add('nocursor'),2500);});
+addEventListener('keydown',e=>{
+  if(calMode&&e.key.startsWith('Arrow')){e.preventDefault();const s=e.shiftKey?.02:.003;
+    if(e.key==='ArrowLeft')mouthRel.x-=s;if(e.key==='ArrowRight')mouthRel.x+=s;if(e.key==='ArrowUp')mouthRel.y-=s;if(e.key==='ArrowDown')mouthRel.y+=s;
+    mouthRel.x=Math.max(.05,Math.min(.95,mouthRel.x));mouthRel.y=Math.max(.1,Math.min(.9,mouthRel.y));placeMouth();store.set('mouth',mouthRel);return;}
+  if(calMode&&(e.key==='+'||e.key==='=')){threshold=Math.min(.2,threshold+.005);store.set('thr',threshold);return;}
+  if(calMode&&(e.key==='-'||e.key==='_')){threshold=Math.max(.005,threshold-.005);store.set('thr',threshold);return;}
+  if(e.repeat)return;
+  if(e.code==='Space'){e.preventDefault();user();startBreath();}
+  else if(e.code==='KeyM'){user();mic();}
+  else if(e.code==='KeyC'){calMode=!calMode;calEl.hidden=!calMode;}
+  else if(e.code==='KeyF'){user();const d=document;(d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen?.())?.catch?.(()=>{});}
+  else if(e.code==='KeyY'&&!finale){user();startFinale();}
+  else if(e.code==='KeyR'){user();clearAll();}});
+addEventListener('keyup',e=>{if(e.code==='Space'&&!auto)endBreath();});
+// attract mode: nobody for 7 s → the work breathes by itself (silent until the first click)
+setInterval(()=>{if(!auto&&!holding&&!finale&&!calMode&&!micOn&&!document.hidden&&performance.now()-lastInput>7000){auto=true;autoCycle();}},1000);
+function autoCycle(){if(!auto)return;if(finale||document.hidden){autoTimer=setTimeout(autoCycle,2000);return;}startBreath();
+  autoTimer=setTimeout(()=>{endBreath();autoTimer=setTimeout(autoCycle,rnd(900,1900));},rnd(1100,1800));}
+// microphone: an exhale onto the mic is loud, low-frequency wind noise → breath with hysteresis
+async function mic(){if(micOn)return;
+  try{const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    const src=AC.createMediaStreamSource(s),lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=300;const an=AC.createAnalyser();an.fftSize=1024;src.connect(lp).connect(an);
+    const buf=new Float32Array(an.fftSize);micOn=true;auto=false;clearTimeout(autoTimer);hint.textContent='BREATHE · נשפו';let below=0;
+    setInterval(()=>{an.getFloatTimeDomainData(buf);let e=0;for(const v of buf)e+=v*v;micLevel=micLevel*.6+Math.sqrt(e/buf.length)*.4;
+      if(micLevel>threshold&&!holding&&!finale){lastInput=performance.now();startBreath();below=0;}
+      else if(holding){if(micLevel<threshold*.5)below+=40;else below=0;if(below>=200&&bt>.25)endBreath();}},40);
+  }catch(e){hint.textContent='MIC UNAVAILABLE · PRESS & HOLD';}}
+
+// resize (e.g. entering fullscreen) keeps the sediment: scale it to the new screen
+function rescale(){const copy=document.createElement('canvas');copy.width=sed.width;copy.height=sed.height;copy.getContext('2d').drawImage(sed,0,0);
+  const oldH=H,oldHeights=Array.from(height);grains=[];puffs=[];resize();applySediment(copy,oldHeights,oldH);}
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(rescale,250);});
+// some windows (projector hot-plug, hidden tabs) report size late without a resize event: check twice a second
+setInterval(()=>{const w=innerWidth,h=innerHeight;if(w>2&&h>2&&(w!==W||h!==H))rescale();},500);
+window.__air=()=>({W,H,cols,GRAIN_H,grains:grains.length,breathCount,finale,frozen,LIVE,SOURCE,fill:fill()});
+hud();refreshData(true);requestAnimationFrame(frame);
+})();
+</script>
